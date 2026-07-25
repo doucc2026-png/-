@@ -15,10 +15,11 @@ import { MatIconModule } from '@angular/material/icon';
           <mat-icon class="text-6xl text-black mb-4">admin_panel_settings</mat-icon>
           <h1 class="text-2xl font-bold mb-6">管理后台登录</h1>
           <form (submit)="login($event)" class="flex flex-col gap-4">
+            <input type="text" [(ngModel)]="email" name="email" placeholder="请输入管理员账号" class="p-4 rounded-xl border border-gray-200 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-black transition-all text-center tracking-widest">
             <input type="password" [(ngModel)]="password" name="password" placeholder="请输入管理员密码" class="p-4 rounded-xl border border-gray-200 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-black transition-all text-center tracking-widest">
             <button type="submit" class="bg-black text-white p-4 rounded-xl font-medium hover:bg-gray-800 transition-all">登录</button>
           </form>
-          <p class="text-xs text-gray-400 mt-4">默认密码: admin123</p>
+          <p class="text-xs text-gray-400 mt-4">请使用管理员账号登录</p>
         </div>
       } @else {
         <div class="flex items-center justify-between mb-8">
@@ -55,11 +56,6 @@ import { MatIconModule } from '@angular/material/icon';
               <mat-icon class="text-4xl text-pink-500 mb-2">image</mat-icon>
               <span class="text-4xl font-black">{{ stats()?.images || 0 }}</span>
               <span class="text-sm text-gray-400 font-bold tracking-widest uppercase mt-2">星像</span>
-            </div>
-            <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center">
-              <mat-icon class="text-4xl text-green-500 mb-2">topic</mat-icon>
-              <span class="text-4xl font-black">{{ stats()?.topics || 0 }}</span>
-              <span class="text-sm text-gray-400 font-bold tracking-widest uppercase mt-2">专题</span>
             </div>
           </div>
 
@@ -115,7 +111,6 @@ import { MatIconModule } from '@angular/material/icon';
                     <option value="article">星文 (Article)</option>
                     <option value="video">星影 (Video)</option>
                     <option value="image">星像 (Image)</option>
-                    <option value="topic">专题 (Topic)</option>
                     <option value="background">背景图 (Background)</option>
                   </select>
                 </div>
@@ -130,7 +125,7 @@ import { MatIconModule } from '@angular/material/icon';
                   <textarea id="desc-input" formControlName="description" rows="3" placeholder="简短描述..." class="p-4 rounded-xl border border-gray-100 bg-gray-50 font-medium focus:ring-2 focus:ring-black outline-none transition-all resize-none"></textarea>
                 </div>
 
-                @if (form.value.type === 'article' || form.value.type === 'topic') {
+                @if (form.value.type === 'article') {
                   <div class="flex flex-col gap-1">
                     <label for="content-input" class="text-sm font-bold tracking-widest uppercase text-gray-400">正文</label>
                     <textarea id="content-input" formControlName="content" rows="6" placeholder="输入正文..." class="p-4 rounded-xl border border-gray-100 bg-gray-50 font-medium focus:ring-2 focus:ring-black outline-none transition-all resize-none"></textarea>
@@ -141,11 +136,23 @@ import { MatIconModule } from '@angular/material/icon';
                   <div class="flex flex-col gap-1">
                     <label for="file-upload" class="text-sm font-bold tracking-widest uppercase text-gray-400">上传文件</label>
                     <div class="relative border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center hover:border-black transition-colors cursor-pointer bg-gray-50">
-                       <input id="file-upload" type="file" (change)="onFileSelected($event)" [multiple]="form.value.type === 'image'" [accept]="form.value.type === 'video' ? 'video/*' : 'image/*'" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                       <input id="file-upload" type="file" multiple (change)="onFileSelected($event)" [accept]="form.value.type === 'video' ? 'video/*' : 'image/*'" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                        <mat-icon class="text-gray-300 text-4xl mb-2">cloud_upload</mat-icon>
                        <p class="text-sm font-bold text-gray-400">点击或拖拽文件</p>
                        @if (selectedFiles.length > 0) {
                          <p class="text-sm text-black mt-2 font-black">已选择 {{selectedFiles.length}} 个文件</p>
+                       }
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-1 mt-2">
+                    <label for="thumb-upload" class="text-sm font-bold tracking-widest uppercase text-gray-400">上传封面图 (可选)</label>
+                    <div class="relative border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center hover:border-black transition-colors cursor-pointer bg-gray-50">
+                       <input id="thumb-upload" type="file" multiple (change)="onThumbSelected($event)" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                       <mat-icon class="text-gray-300 text-4xl mb-2">image</mat-icon>
+                       <p class="text-sm font-bold text-gray-400">点击或拖拽封面图</p>
+                       @if (selectedThumbs.length > 0) {
+                         <p class="text-sm text-black mt-2 font-black">已选择 {{ selectedThumbs.length }} 张封面</p>
                        }
                     </div>
                   </div>
@@ -270,6 +277,7 @@ export class AdminComponent implements OnInit {
   private platformId = inject(PLATFORM_ID);
 
   isAuthenticated = signal(false);
+  email = '';
   password = '';
   currentTab = signal<'dashboard' | 'content' | 'settings'>('dashboard');
   stats = signal<AppStats | null>(null);
@@ -277,6 +285,7 @@ export class AdminComponent implements OnInit {
   form: FormGroup;
   settingsForm: FormGroup;
   selectedFiles: File[] = [];
+  selectedThumbs: File[] = [];
   uploading = signal(false);
   errorMessage = signal('');
   editingItem = signal<AppContent | null>(null);
@@ -321,12 +330,12 @@ export class AdminComponent implements OnInit {
 
   login(event: Event) {
     event.preventDefault();
-    if (this.password === 'admin123') { 
+    if (this.email === '972985049@qq.com' && this.password === '20030203Zz') { 
       this.isAuthenticated.set(true);
       this.password = '';
     } else {
       if (isPlatformBrowser(this.platformId)) {
-        alert('密码错误。');
+        alert('账号或密码错误。');
       }
     }
   }
@@ -340,6 +349,13 @@ export class AdminComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     if (input.files) {
       this.selectedFiles = Array.from(input.files);
+    }
+  }
+
+  onThumbSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files) {
+      this.selectedThumbs = Array.from(input.files);
     }
   }
 
@@ -367,6 +383,7 @@ export class AdminComponent implements OnInit {
     this.form.get('type')?.enable();
     this.form.reset({ type: 'video' });
     this.selectedFiles = [];
+    this.selectedThumbs = [];
     this.errorMessage.set('');
   }
 
@@ -380,6 +397,7 @@ export class AdminComponent implements OnInit {
         const formData = new FormData();
         Object.keys(this.form.value).forEach(key => formData.append(key, this.form.value[key]));
         this.selectedFiles.forEach(file => formData.append('files', file));
+        this.selectedThumbs.forEach(file => formData.append('thumbnails', file));
         await this.contentService.uploadContent(formData);
       }
       await this.loadDashboardData();

@@ -85,11 +85,10 @@ app.get('/api/stats', async (req, res) => {
       articles: await getPrisma().content.count({ where: { type: 'article' } }),
       videos: await getPrisma().content.count({ where: { type: 'video' } }),
       images: await getPrisma().content.count({ where: { type: 'image' } }),
-      topics: await getPrisma().content.count({ where: { type: 'topic' } }),
     };
     res.json(stats);
   } catch {
-    res.json({ total: 0, articles: 0, videos: 0, images: 0, topics: 0 });
+    res.json({ total: 0, articles: 0, videos: 0, images: 0 });
   }
 });
 
@@ -131,14 +130,14 @@ app.get('/api/contents', async (req, res) => {
   }
 });
 
-app.post('/api/contents', authMiddleware, upload.fields([{ name: 'files' }, { name: 'thumbnails' }]), async (req, res) => {
+app.post('/api/contents', authMiddleware, upload.fields([{ name: 'files', maxCount: 10 }, { name: 'thumbnails', maxCount: 10 }]), async (req, res) => {
   const { type, title, description, content } = req.body;
   const filesMap = req.files as Record<string, Express.Multer.File[]>;
   const files = filesMap['files'] || [];
   const thumbnails = filesMap['thumbnails'] || [];
 
   try {
-    if ((type === 'article' || type === 'topic') && files.length === 0) {
+    if (type === 'article' && files.length === 0) {
       const item = await getPrisma().content.create({
         data: { type, title, description, content, createdAt: new Date() }
       });
@@ -153,7 +152,7 @@ app.post('/api/contents', authMiddleware, upload.fields([{ name: 'files' }, { na
           type,
           title: files.length > 1 ? `${title} (${i+1})` : title,
           description,
-          content: type === 'topic' ? content : undefined,
+          content: undefined,
           fileUrl: `/api/uploads/${files[i].filename}`,
           thumbnailUrl: thumbnails[i] ? `/api/uploads/${thumbnails[i].filename}` : undefined,
           createdAt: new Date()

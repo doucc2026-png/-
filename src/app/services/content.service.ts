@@ -16,7 +16,6 @@ export interface AppStats {
   articles: number;
   videos: number;
   images: number;
-  topics: number;
 }
 
 export interface SiteSettings {

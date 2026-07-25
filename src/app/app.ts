@@ -23,7 +23,7 @@ import { ContentService } from './services/content.service';
         <div class="hidden lg:block relative mx-4">
            <input 
             type="text" 
-            placeholder="搜索..." 
+            placeholder="星界航影" 
             [value]="contentService.searchTerm()"
             (input)="contentService.searchTerm.set(($any($event.target).value))"
             class="px-6 py-2 rounded-full text-sm bg-black/5 dark:bg-white/5 border border-black/5 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-black dark:text-white"
@@ -36,7 +36,6 @@ import { ContentService } from './services/content.service';
           <a routerLink="/articles" routerLinkActive="border-b-4 border-orange-500 text-orange-500" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-500 transition-colors py-2">星文</a>
           <a routerLink="/videos" routerLinkActive="border-b-4 border-orange-500 text-orange-500" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-500 transition-colors py-2">星影</a>
           <a routerLink="/images" routerLinkActive="border-b-4 border-orange-500 text-orange-500" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-500 transition-colors py-2">星像</a>
-          <a routerLink="/topics" routerLinkActive="border-b-4 border-orange-500 text-orange-500" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-500 transition-colors py-2">专题</a>
           <a routerLink="/about" routerLinkActive="border-b-4 border-orange-500 text-orange-500" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-500 transition-colors py-2">关于我</a>
           <button (click)="toggleTheme()" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-500 transition-colors p-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 ml-4 flex items-center justify-center">
              <mat-icon>{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
@@ -61,7 +60,6 @@ import { ContentService } from './services/content.service';
           <a routerLink="/articles" (click)="mobileMenuOpen.set(false)" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 py-2 border-b border-gray-50 dark:border-zinc-800">星文</a>
           <a routerLink="/videos" (click)="mobileMenuOpen.set(false)" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 py-2 border-b border-gray-50 dark:border-zinc-800">星影</a>
           <a routerLink="/images" (click)="mobileMenuOpen.set(false)" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 py-2 border-b border-gray-50 dark:border-zinc-800">星像</a>
-          <a routerLink="/topics" (click)="mobileMenuOpen.set(false)" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 py-2 border-b border-gray-50 dark:border-zinc-800">专题</a>
           <a routerLink="/about" (click)="mobileMenuOpen.set(false)" class="text-gray-400 dark:text-gray-500 hover:text-orange-500 py-2">关于我</a>
         </div>
       }
